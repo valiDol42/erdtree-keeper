@@ -13,9 +13,14 @@ namespace ErdtreeKeeper.Views;
 
 public partial class MainWindow : Window
 {
+    private readonly double _preferredMinWidth;
+    private readonly double _preferredMinHeight;
+
     public MainWindow()
     {
         InitializeComponent();
+        _preferredMinWidth = MinWidth;
+        _preferredMinHeight = MinHeight;
         DataContextChanged += (_, _) => Wire();
     }
 
@@ -75,40 +80,84 @@ public partial class MainWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+        ScalingChanged += OnScreenGeometryChanged;
+        Screens.Changed += OnScreenGeometryChanged;
         FitToScreen();
     }
 
-    /// <summary>
-    /// Ужимает окно под экран пользователя.
-    ///
-    /// Размер задан в логических единицах, а не в пикселях: на экране 1366x768
-    /// или при масштабе 150 процентов окно 1180x900 оказывается больше рабочей
-    /// области, и нижние кнопки уезжают под панель задач. Проверяем при
-    /// открытии и на том мониторе, где окно действительно оказалось.
-    /// </summary>
+    protected override void OnClosed(EventArgs e)
+    {
+        ScalingChanged -= OnScreenGeometryChanged;
+        Screens.Changed -= OnScreenGeometryChanged;
+        base.OnClosed(e);
+    }
+
+    private void OnScreenGeometryChanged(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(FitToScreen);
+
     private void FitToScreen()
     {
+        if (!IsVisible || WindowState != WindowState.Normal) return;
         var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
         if (screen is null) return;
-
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
+        var area = screen.WorkingArea;
+        if (area.Width <= 0 || area.Height <= 0) return;
 
-        // Небольшой отступ, чтобы окно не упиралось в края рабочей области.
-        var maxWidth = screen.WorkingArea.Width / scale - 24;
-        var maxHeight = screen.WorkingArea.Height / scale - 24;
+        var frame = FrameSize ?? ClientSize;
+        var frameWidth = Math.Max(0, frame.Width - ClientSize.Width);
+        var frameHeight = Math.Max(0, frame.Height - ClientSize.Height);
+        const double screenPadding = 24;
+        var maxWidth = Math.Max(1, area.Width / scale - frameWidth - screenPadding);
+        var maxHeight = Math.Max(1, area.Height / scale - frameHeight - screenPadding);
+        MinWidth = Math.Min(_preferredMinWidth, maxWidth);
+        MinHeight = Math.Min(_preferredMinHeight, maxHeight);
 
-        var width = Math.Max(MinWidth, Math.Min(Width, maxWidth));
-        var height = Math.Max(MinHeight, Math.Min(Height, maxHeight));
-
-        if (Math.Abs(width - Width) < 1 && Math.Abs(height - Height) < 1) return;
+        var width = Math.Clamp(Width, MinWidth, maxWidth);
+        var height = Math.Clamp(Height, MinHeight, maxHeight);
+        if (width == Width && height == Height) return;
 
         Width = width;
         Height = height;
-
-        // После изменения размера окно уже не по центру.
         Position = new PixelPoint(
-            screen.WorkingArea.X + (int)((screen.WorkingArea.Width - width * scale) / 2),
-            screen.WorkingArea.Y + (int)((screen.WorkingArea.Height - height * scale) / 2));
+            area.X + (int)((area.Width - (width + frameWidth) * scale) / 2),
+            area.Y + (int)((area.Height - (height + frameHeight) * scale) / 2));
+    }
+
+    private void OnMainViewportSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        this.FindControl<Panel>("MainContent")!.Width = Math.Max(840, e.NewSize.Width);
+        this.FindControl<Button>("TrackerBanner")!.IsVisible = e.NewSize.Height >= 600;
+    }
+
+    private void OnWorkspaceSizeChanged(object? sender, SizeChangedEventArgs e) =>
+        SetWorkspaceHeights(e.NewSize.Height);
+
+    private void OnLogToggleChanged(object? sender, RoutedEventArgs e)
+    {
+        SetWorkspaceHeights(this.FindControl<Grid>("Workspace")!.Bounds.Height);
+        if (sender is ToggleButton { IsChecked: true })
+            Dispatcher.UIThread.Post(() => this.FindControl<Border>("ActivityLogPane")!.BringIntoView());
+    }
+
+    private void SetWorkspaceHeights(double height)
+    {
+        const double minSourceHeight = 275;
+        const double minSnapshotsHeight = 335;
+        const double minLogHeight = 120;
+        const double maxLogHeight = 256;
+
+        // Явная высота сохраняет внутреннюю прокрутку списков в прокручиваемых колонках.
+        this.FindControl<Grid>("SourcePane")!.Height = Math.Max(height, minSourceHeight);
+        var showLog = this.FindControl<ToggleButton>("LogToggle")!.IsChecked == true;
+        var snapshots = this.FindControl<Grid>("SnapshotsPane")!;
+        snapshots.Height = Math.Max(height, minSnapshotsHeight + (showLog ? minLogHeight : 0));
+        if (showLog)
+        {
+            var log = this.FindControl<Border>("ActivityLogPane")!;
+            var spaceForLog = Math.Min(maxLogHeight, snapshots.Height - minSnapshotsHeight);
+            log.Height = spaceForLog - log.Margin.Top;
+        }
     }
 
     protected override async void OnLoaded(RoutedEventArgs e)
