@@ -14,6 +14,16 @@ the bottom of the window and in the "About" dialog.
 
 ---
 
+## 1.6.1
+
+### Fixed
+
+- The left panel uses less space. Snapshot naming buttons fit on one row,
+  and Take snapshot stays visible while you scroll.
+- The activity log leaves room for the snapshot list in small windows.
+  The right panel scrolls when space is limited.
+- The window fits the display's usable area at startup and when display scaling changes.
+
 ## 1.6.0
 
 ### Added
