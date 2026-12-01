@@ -14,6 +14,17 @@ the bottom of the window and in the "About" dialog.
 
 ---
 
+## 1.7.0
+
+### Added
+
+- The banner shows the tracker for the selected game. Games without a dedicated
+  tracker show Erdtree Compass.
+
+### Updated
+
+- The new support email is **mail@krutlab.com**.
+
 ## 1.6.1
 
 ### Fixed

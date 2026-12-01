@@ -221,6 +221,12 @@ public partial class MainWindow : Window
         Close();
     }
 
+    private void OnOpenTracker(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { CommandParameter: string url })
+            ExternalLinks.Open(url);
+    }
+
     private void OnOpenSite(object? sender, RoutedEventArgs e) =>
         ExternalLinks.Open(ExternalLinks.Site);
 

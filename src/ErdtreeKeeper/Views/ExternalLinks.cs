@@ -18,7 +18,7 @@ namespace ErdtreeKeeper.Views;
 public static class ExternalLinks
 {
     /// <summary>Карта и трекер прогресса, откуда взят справочник локаций.</summary>
-    public const string Site = "https://eldenring.krut.top";
+    public const string Site = GameProfiles.EldenRingTrackerUrl;
 
     public const string SiteLabel = "eldenring.krut.top";
 
@@ -28,9 +28,9 @@ public static class ExternalLinks
     public const string HomeLabel = "krut.top";
 
     /// <summary>Почта для связи.</summary>
-    public const string Email = "admin@krut.top";
+    public const string Email = Loc.SupportEmail;
 
-    public const string EmailLink = "mailto:admin@krut.top";
+    public const string EmailLink = "mailto:" + Email;
 
     /// <summary>Исходный код. На нём держится всё обещание открытости.</summary>
     public const string Repository = "https://github.com/valiDol42/erdtree-keeper";
@@ -39,7 +39,8 @@ public static class ExternalLinks
 
     public static void Open(string url)
     {
-        var known = url is Site or Repository or Home or EmailLink;
+        var known = url is Site or Repository or Home or EmailLink
+            || GameProfiles.BuiltIn.Any(game => game.Tracker?.Url == url);
         if (!known && !AppUpdate.IsTrustedUrl(url)) return;
 
         Start(url);
