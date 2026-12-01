@@ -281,6 +281,10 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Game));
         OnPropertyChanged(nameof(CanUseMapNames));
         OnPropertyChanged(nameof(CanRemoveGame));
+        OnPropertyChanged(nameof(Tracker));
+        OnPropertyChanged(nameof(TrackerDescription));
+        OnPropertyChanged(nameof(TrackerDestination));
+        OnPropertyChanged(nameof(TrackerOpenTip));
         OnPropertyChanged(nameof(GameHint));
         OnPropertyChanged(nameof(IntegrityNote));
         OnPropertyChanged(nameof(CharacterLine));
@@ -707,19 +711,21 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Подпись внизу окна: что это и какая сборка.</summary>
     public string FooterText => $"{AppInfo.Name} {AppInfo.FullVersion}";
 
-    /// <summary>
-    /// Чем полезен трекер - числами из того же справочника, которым программа
-    /// называет снимки. Не рекламное обещание, а то, что лежит внутри файла.
-    /// </summary>
-    public string TrackerPitch
+    public GameTracker Tracker => _game.Tracker ?? GameProfiles.EldenRingTracker;
+    public string TrackerDestination => $"{Tracker.Host}  ↗";
+    public string TrackerOpenTip => Loc.Get("tracker.openTip", Tracker.Host);
+
+    public string TrackerDescription
     {
         get
         {
+            var tracker = Tracker;
+            if (tracker != GameProfiles.EldenRingTracker) return Loc.Get(tracker.DescriptionKey);
+
             var graces = MapPoints.Graces.Count;
             var bosses = MapPoints.Bosses.Count;
-            return Loc.Get("tracker.pitch",
-                graces, Loc.Plural(graces, "plural.place"),
-                bosses, Loc.Plural(bosses, "plural.boss"));
+            return Loc.Get(tracker.DescriptionKey,
+                graces, Loc.Plural(graces, "plural.place"), bosses, Loc.Plural(bosses, "plural.boss"));
         }
     }
 

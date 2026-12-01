@@ -87,6 +87,12 @@ public sealed record SaveRoot(SaveRootKind Kind, string Path, string? SteamAppId
     };
 }
 
+/// <summary>Публичная карта или трекер, связанный со встроенным профилем.</summary>
+public sealed record GameTracker(string Title, string Url, string DescriptionKey)
+{
+    public string Host => new Uri(Url).Host;
+}
+
 /// <summary>
 /// Игра, сохранения которой программа умеет копировать.
 ///
@@ -117,6 +123,8 @@ public sealed record GameProfile(
     public IReadOnlyList<SaveRoot> AlternateRoots { get; init; } = [];
 
     public string? SteamAppId { get; init; }
+
+    public GameTracker? Tracker { get; init; }
 
     /// <summary>Имена живых сейвов, когда одного расширения для поиска мало.</summary>
     public IReadOnlyList<string> SourceFileNames { get; init; } = [];
@@ -230,6 +238,10 @@ public sealed record GameProfile(
 public static class GameProfiles
 {
     public const string EldenRingId = "elden-ring";
+    public const string EldenRingTrackerUrl = "https://eldenring.krut.top";
+
+    public static GameTracker EldenRingTracker { get; } =
+        new("Erdtree Compass", EldenRingTrackerUrl, "tracker.eldenRing");
 
     /// <summary>
     /// Игры, о которых программа знает без настройки.
@@ -242,11 +254,17 @@ public static class GameProfiles
     [
         new(EldenRingId, "Elden Ring", SaveRootKind.AppData, "EldenRing",
             [".sl2", ".co2"], "ER0000.sl2",
-            ["eldenring", "start_protected_game"], SaveLayout.EldenRing),
+            ["eldenring", "start_protected_game"], SaveLayout.EldenRing)
+        {
+            Tracker = EldenRingTracker,
+        },
 
         new("nightreign", "Elden Ring Nightreign", SaveRootKind.AppData, "Nightreign",
             [".sl2", ".co2"], "NR0000.sl2",
-            ["nightreign", "start_protected_game"], SaveLayout.Bnd4),
+            ["nightreign", "start_protected_game"], SaveLayout.Bnd4)
+        {
+            Tracker = new("Elden Ring Nightreign", "https://nr.krut.top/", "tracker.nightreign"),
+        },
 
         // Проверено на машине с установленной игрой: сейв лежит в
         // "Документах", хотя остальные игры FromSoftware держат его в
@@ -260,6 +278,7 @@ public static class GameProfiles
             [
                 new SaveRoot(SaveRootKind.AppData, Path.Combine("NBGI", "DARK SOULS REMASTERED")),
             ],
+            Tracker = new("Dark Souls: Remastered", "https://darksouls.krut.top/?game=ds1", "tracker.darkSouls"),
         },
 
         new("dark-souls-ptde", "Dark Souls: Prepare to Die Edition", SaveRootKind.Documents,
@@ -279,6 +298,7 @@ public static class GameProfiles
             ["DarkSoulsII"], SaveLayout.Bnd4)
         {
             AlternateRoots = [new SaveRoot(SaveRootKind.Documents, Path.Combine("NBGI", "DarkSoulsII"))],
+            Tracker = new("Dark Souls II: Scholar of the First Sin", "https://darksouls.krut.top/?game=ds2", "tracker.darkSouls"),
         },
 
         new("dark-souls-3", "Dark Souls III", SaveRootKind.AppData, "DarkSoulsIII",
@@ -286,6 +306,7 @@ public static class GameProfiles
             ["DarkSoulsIII"], SaveLayout.Bnd4)
         {
             AlternateRoots = [new SaveRoot(SaveRootKind.Documents, Path.Combine("NBGI", "DarkSoulsIII"))],
+            Tracker = new("Dark Souls III", "https://darksouls.krut.top/?game=ds3", "tracker.darkSouls"),
         },
 
         new("sekiro", "Sekiro: Shadows Die Twice", SaveRootKind.AppData, "Sekiro",
@@ -306,6 +327,7 @@ public static class GameProfiles
             [".dat"], "user1.dat", ["hollow_knight"], SaveLayout.Opaque)
         {
             SourceFileNames = ["user1.dat", "user2.dat", "user3.dat", "user4.dat"],
+            Tracker = new("Hollow Knight", "https://hk.krut.top/", "tracker.hollowKnight"),
         },
 
         new("phantom-blade-zero", "Phantom Blade Zero", SaveRootKind.SteamInstall,
@@ -314,6 +336,7 @@ public static class GameProfiles
         {
             SteamAppId = "4115450",
             SourceFileNames = ["PBZSaveGame.sav"],
+            Tracker = new("Phantom Blade Zero", "https://pbz.krut.top/", "tracker.phantomBladeZero"),
         },
     ];
 

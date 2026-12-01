@@ -61,11 +61,10 @@
                     </Grid>
 
                     <!-- ─── Трекер ────────────────────────────────────────────── -->
-                    <!-- Числа берутся из того же справочника, которым программа
-                         называет снимки: обещание подкреплено содержимым файла. -->
                     <Button Grid.Row="1" Name="TrackerBanner" Classes="banner" Margin="0,0,0,14"
-                            ToolTip.Tip="{Binding L[tracker.openTip]}"
-                            Click="OnOpenSite">
+                            ToolTip.Tip="{Binding TrackerOpenTip}"
+                            CommandParameter="{Binding Tracker.Url}"
+                            Click="OnOpenTracker">
 
                         <Grid ColumnDefinitions="Auto,*,Auto" >
                             <!-- Стилизованная карта с отмеченной точкой -->
@@ -82,15 +81,8 @@
                             </Canvas>
 
                             <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                <WrapPanel ItemSpacing="8" LineSpacing="2">
-                                    <TextBlock Text="Erdtree Compass" Classes="title accent" />
-                                    <TextBlock Text="{Binding L[tracker.tagline]}" Classes="secondary"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding L[tracker.safe]}" Classes="secondary"
-                                               Foreground="{DynamicResource FreshBrush}"
-                                               VerticalAlignment="Center" />
-                                </WrapPanel>
-                                <TextBlock Text="{Binding TrackerPitch}" Classes="muted" />
+                                <TextBlock Text="{Binding Tracker.Title}" Classes="title accent" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding TrackerDescription}" Classes="muted" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <!-- Куда ведёт клик - видно до клика. Прятать назначение
@@ -98,7 +90,7 @@
                             <TextBlock Grid.Column="2" Classes="secondary destination"
                                        Foreground="{DynamicResource AccentBrush}"
                                        VerticalAlignment="Center" Margin="14,0,2,0"
-                                       Text="eldenring.krut.top  ↗" />
+                                       Text="{Binding TrackerDestination}" />
                         </Grid>
                     </Button>
 
@@ -476,7 +468,7 @@
                                     Click="OnOpenHome" />
                             <TextBlock Text="·" Classes="muted" VerticalAlignment="Center" />
                             <!-- Почта для связи: по ней же присылают вопросы про безопасность -->
-                            <Button Classes="link" Content="admin@krut.top" Padding="0,2"
+                            <Button Classes="link" Content="{x:Static core:Loc.SupportEmail}" Padding="0,2"
                                     ToolTip.Tip="{Binding L[foot.mailTip]}"
                                     Click="OnOpenEmail" />
                         </StackPanel>

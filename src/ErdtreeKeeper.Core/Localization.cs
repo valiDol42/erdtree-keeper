@@ -17,6 +17,8 @@ public enum Lang { Ru, En }
 /// </summary>
 public sealed class Loc : INotifyPropertyChanged
 {
+    public const string SupportEmail = "mail@krutlab.com";
+
     public static Loc Current { get; } = new();
 
     private Lang _language = Lang.Ru;
@@ -157,13 +159,22 @@ public sealed class Loc : INotifyPropertyChanged
         ["app.language"] = ("Язык", "Language"),
 
         // ─── Баннер трекера ─────────────────────────────────────────────
-        ["tracker.name"] = ("Erdtree Compass", "Erdtree Compass"),
-        ["tracker.tagline"] = ("интерактивная карта Elden Ring", "interactive Elden Ring map"),
-        ["tracker.safe"] = ("Удобно и абсолютно безопасно!", "Handy and completely safe!"),
-        ["tracker.openTip"] = ("Открыть eldenring.krut.top в браузере", "Open eldenring.krut.top in your browser"),
-        ["tracker.pitch"] = (
-            "{0} {1} благодати и {2} {3} на карте. Прогресс подтягивается из вашего сохранения.",
-            "{0} {1} of grace and {2} {3} on the map. Progress is read from your save."),
+        ["tracker.openTip"] = ("Открыть {0} в браузере", "Open {0} in your browser"),
+        ["tracker.eldenRing"] = (
+            "Карта Elden Ring. {0} {1} благодати и {2} {3}. Прогресс читается из сейва.",
+            "Elden Ring map with {0} {1} of grace and {2} {3}. Progress is read from your save."),
+        ["tracker.nightreign"] = (
+            "Интерактивная карта с боссами и местами интереса. Реликвии из сохранения.",
+            "Interactive map with bosses and landmarks. Browse relics from your save."),
+        ["tracker.darkSouls"] = (
+            "Интерактивная карта с кострами, боссами и предметами.",
+            "Interactive map with bonfires, bosses, and items."),
+        ["tracker.hollowKnight"] = (
+            "Карта Халлоунеста с амулетами, личинками и осколками маски.",
+            "Map of Hallownest with charms, grubs, and mask shards."),
+        ["tracker.phantomBladeZero"] = (
+            "Карта с коллекционными предметами и путеводителем по побочным заданиям.",
+            "Map of collectibles and side quest guides."),
 
         // ─── Откуда ─────────────────────────────────────────────────────
         ["source.section"] = ("ОТКУДА", "SOURCE"),
@@ -495,8 +506,8 @@ public sealed class Loc : INotifyPropertyChanged
             "В программе произошла ошибка. Ваши сохранения не тронуты: программа ничего не записывает без вашей команды.",
             "The program ran into an error. Your saves are untouched: nothing is written without your command."),
         ["crash.logAt"] = (
-            "Подробности записаны в файл:\n{0}\n\nЕсли ошибка повторяется, приложите этот файл к сообщению на admin@krut.top.",
-            "Details were written to:\n{0}\n\nIf it happens again, attach that file to a message to admin@krut.top."),
+            $"Подробности записаны в файл:\n{{0}}\n\nЕсли ошибка повторяется, приложите этот файл к сообщению на {SupportEmail}.",
+            $"Details were written to:\n{{0}}\n\nIf it happens again, attach that file to a message to {SupportEmail}."),
         ["crash.logFailed"] = ("(записать файл не удалось)", "(the file could not be written)"),
         ["crash.willClose"] = ("Программу придётся закрыть.", "The program has to close."),
         ["err.crashTitle"] = (
@@ -743,8 +754,8 @@ public sealed class Loc : INotifyPropertyChanged
             "Открыть krut.top в браузере",
             "Open krut.top in the browser"),
         ["foot.mailTip"] = (
-            "Написать: admin@krut.top",
-            "Write to admin@krut.top"),
+            $"Написать: {SupportEmail}",
+            $"Write to {SupportEmail}"),
 
         // ─── Журнал ─────────────────────────────────────────────────────
         ["log.toggle"] = ("Журнал операций", "Activity log"),
